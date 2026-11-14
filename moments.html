@@ -17,17 +17,57 @@
     .timeline { position:relative; margin-left:20px; padding-left:42px; border-left:1px solid #c7d3ca; } .entry { position:relative; padding:0 0 52px; } .entry:last-child { padding-bottom:0; }
     .entry:before { content:""; position:absolute; left:-49px; top:4px; width:13px; height:13px; border:4px solid var(--paper); border-radius:50%; background:#b56f5c; box-shadow:0 0 0 1px #b56f5c; }
     .date { margin-bottom:8px; } h2 { margin:0; font:500 1.8rem/1.1 Georgia,serif; } .entry p:not(.date) { max-width:580px; margin:10px 0 20px; color:var(--muted); line-height:1.6; }
-    .photos { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; } .photo { aspect-ratio:1.25; display:grid; place-items:center; border:1px dashed #aebdb2; border-radius:5px; background:linear-gradient(135deg,#dce9df,#faf6ee); color:#839188; font-size:.75rem; letter-spacing:.05em; text-transform:uppercase; } .photo:nth-child(2) { background:linear-gradient(135deg,#f6ddd2,#faf6ee); } .photo:nth-child(3) { background:linear-gradient(135deg,#dee7ef,#faf6ee); }
+    .photos { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; } .photo { aspect-ratio:1.25; display:block; width:100%; border:1px solid #dce4dd; border-radius:5px; object-fit:cover; background:linear-gradient(135deg,#dce9df,#faf6ee); } .tag { display:inline-block; margin-top:8px; padding:4px 9px; border-radius:99px; background:#dce9df; color:#3d7057; font-size:.72rem; }
+    .state { padding:22px; border:1px dashed #aebdb2; border-radius:6px; color:var(--muted); line-height:1.6; }
     @media (max-width:600px) { .page { width:min(100% - 28px,500px); padding-top:28px; } header { margin-bottom:48px; } .timeline { margin-left:10px; padding-left:30px; } .entry:before { left:-37px; } .photos { grid-template-columns:1fr 1fr; } .photo:last-child { display:none; } }
   </style>
 </head>
 <body><main class="page">
   <header><div class="brand">Haruna <span>Family</span></div><a class="back" href="index.html">← Back home</a></header>
   <section class="intro"><p class="eyebrow">Our story so far</p><h1>Little moments,<br>kept close.</h1><p>A gentle timeline for the days, celebrations, and spontaneous snapshots that make our family ours.</p></section>
-  <section class="timeline" aria-label="Family moments timeline">
-    <article class="entry"><p class="date">Today · 2026</p><h2>A new chapter begins</h2><p>This is where a new family memory will go. Add a short note about the day and place your favorite photos below.</p><div class="photos"><div class="photo">Photo placeholder</div><div class="photo">Photo placeholder</div><div class="photo">Photo placeholder</div></div></article>
-    <article class="entry"><p class="date">A favorite day · 2025</p><h2>Gathered around the table</h2><p>Good food, familiar stories, and everyone together. Replace this placeholder with a memory whenever you’re ready.</p><div class="photos"><div class="photo">Photo placeholder</div><div class="photo">Photo placeholder</div></div></article>
-    <article class="entry"><p class="date">The beginning · 2024</p><h2>Where our story starts</h2><p>Every family has a beginning. This space is ready for the first photo and the story behind it.</p><div class="photos"><div class="photo">Photo placeholder</div></div></article>
-  </section>
+  <section class="timeline" id="timeline" aria-label="Family moments timeline"><div class="state">Loading family moments…</div></section>
 </main><script>if (sessionStorage.getItem('haruna-authenticated') !== 'true') window.location.replace('index.html');</script></body>
+<script>
+  const API_BASE = window.HARUNA_API_BASE || 'https://threads-api.aazzam.my.id';
+  const timeline = document.getElementById('timeline');
+  function imageURL(url) { return /^https?:\/\//i.test(url) ? url : `${API_BASE}${url.startsWith('/') ? '' : '/'}${url}`; }
+  function displayDate(value) {
+    if (!value) return '';
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString(undefined, { year:'numeric', month:'long', day:'numeric' });
+  }
+  async function loadMoments() {
+    try {
+      const response = await fetch(`${API_BASE}/moments`);
+      if (!response.ok) throw new Error('The moments service returned an error.');
+      const moments = await response.json();
+      timeline.replaceChildren();
+      if (!moments.length) { timeline.innerHTML = '<div class="state">No family moments have been added yet.</div>'; return; }
+      moments.forEach(moment => {
+        const entry = document.createElement('article'); entry.className = 'entry';
+        const date = document.createElement('p'); date.className = 'date'; date.textContent = displayDate(moment.createdAt || moment.updatedAt);
+        const title = document.createElement('h2'); title.textContent = moment.title || 'Untitled moment';
+        entry.append(date, title);
+        if (moment.tag) { const tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = moment.tag; entry.append(tag); }
+        if (moment.description) { const description = document.createElement('p'); description.textContent = moment.description; entry.append(description); }
+        if (moment.imageUrls?.length) {
+          const photos = document.createElement('div'); photos.className = 'photos';
+          moment.imageUrls.forEach((url, index) => {
+            const link = document.createElement('a'); link.href = imageURL(url); link.target = '_blank'; link.rel = 'noopener';
+            const image = document.createElement('img'); image.className = 'photo'; image.src = imageURL(url); image.alt = `${moment.title || 'Family moment'}, photo ${index + 1}`; image.loading = 'lazy';
+            link.append(image); photos.append(link);
+          });
+          entry.append(photos);
+        }
+        timeline.append(entry);
+      });
+    } catch (error) {
+      timeline.replaceChildren();
+      const state = document.createElement('div'); state.className = 'state'; state.textContent = 'Unable to load family moments right now. Please try again later.';
+      timeline.append(state);
+      console.error(error);
+    }
+  }
+  loadMoments();
+</script>
 </html>

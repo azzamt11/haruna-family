@@ -22,24 +22,330 @@
     .file-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(155px,1fr)); gap:10px; } .file { min-height:110px; padding:15px; border:1px solid var(--line); border-radius:8px; background:var(--panel); cursor:pointer; transition:.18s ease; } .file:hover { border-color:#9cbca5; transform:translateY(-2px); box-shadow:0 7px 16px rgba(57,83,66,.08); } .file-icon { display:grid; place-items:center; width:35px; height:35px; margin-bottom:13px; border-radius:8px; background:var(--green); color:var(--accent); font-size:18px; } .file:nth-child(3n) .file-icon { background:var(--blue); color:#577c9a; } .file:nth-child(4n) .file-icon { background:var(--peach); color:#a16854; } .file-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600; } .file-meta { margin-top:3px; color:var(--muted); font-size:11px; }
     .panels { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; } .panel { min-height:145px; padding:17px; border:1px solid var(--line); border-radius:8px; background:var(--panel); } .panel h3 { margin:0 0 9px; font-size:14px; } .panel p { margin:0 0 14px; color:var(--muted); font-size:12px; } .progress { height:6px; margin:10px 0 7px; overflow:hidden; border-radius:99px; background:#e8eeea; } .progress span { display:block; width:64%; height:100%; border-radius:inherit; background:#8bb69a; } .panel a { color:var(--accent); font-size:12px; font-weight:600; text-decoration:none; }
     .empty { display:none; padding:25px; border:1px dashed #b9c8be; border-radius:8px; color:var(--muted); text-align:center; }
+    .file-toolbar { display:flex; align-items:center; gap:10px; margin:16px 0; } .button { display:inline-flex; align-items:center; justify-content:center; gap:7px; border:1px solid #3d7057; border-radius:6px; padding:9px 13px; background:#3d7057; color:white; font:inherit; cursor:pointer; } .button:hover { background:#315b45; } .button:disabled { opacity:.55; cursor:wait; } .status { min-height:20px; margin:8px 0 0; color:var(--muted); font-size:12px; } .file { position:relative; cursor:default; } .file-actions { display:flex; gap:6px; margin-top:10px; flex-wrap:wrap; } .file-actions button,.moment-actions button,.image-actions button { border:1px solid var(--line); border-radius:5px; padding:5px 8px; background:#fff; color:var(--ink); font:inherit; font-size:11px; cursor:pointer; } .file-actions button:hover,.moment-actions button:hover,.image-actions button:hover { border-color:#9cbca5; } .file-actions .delete,.danger { color:#a94f45 !important; } .file-icon { cursor:pointer; }
+    .nav button { width:100%; }
+    .nav button.active { background:var(--green); color:var(--accent); }
+    [hidden] { display:none !important; }
+    .moment-grid { display:grid; gap:12px; }
+    .moment-card { padding:16px; border:1px solid var(--line); border-radius:8px; background:white; }
+    .moment-card h3 { margin:0 0 5px; font-size:16px; }
+    .moment-card p { margin:7px 0; color:var(--muted); white-space:pre-wrap; }
+    .moment-tag { display:inline-block; padding:3px 8px; border-radius:99px; background:var(--green); color:var(--accent); font-size:11px; }
+    .moment-actions { display:flex; gap:7px; margin-top:12px; }
+    .moment-images { display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:8px; margin-top:12px; }
+    .moment-image { min-width:0; }
+    .moment-image img { display:block; width:100%; height:115px; border-radius:6px; object-fit:cover; background:var(--paper); }
+    .moment-image a { color:var(--accent); font-size:11px; overflow-wrap:anywhere; }
+    .image-actions { display:flex; gap:5px; margin-top:5px; }
+    .form-card { margin:15px 0; padding:16px; border:1px solid var(--line); border-radius:8px; background:white; }
+    .moment-form { display:grid; gap:10px; }
+    .moment-form label { display:grid; gap:4px; color:var(--muted); font-size:12px; }
+    .moment-form input,.moment-form textarea { width:100%; border:1px solid var(--line); border-radius:6px; padding:9px 10px; color:var(--ink); font:inherit; }
+    .moment-form textarea { min-height:85px; resize:vertical; }
+    .form-actions { display:flex; gap:8px; align-items:center; }
     @media (max-width:700px) { .app { grid-template-columns:1fr; } .sidebar { display:flex; align-items:center; gap:12px; overflow:auto; padding:13px 14px; border-right:0; border-bottom:1px solid var(--line); } .brand { padding:0 5px; white-space:nowrap; } .back,.side-label { display:none; } .nav { flex-direction:row; } .nav button { white-space:nowrap; padding:8px 10px; } .main { padding:22px 16px 35px; } .toolbar { flex-wrap:wrap; } .search { order:3; max-width:none; margin-left:0; } .panels { grid-template-columns:1fr; } }
   </style>
 </head>
 <body>
   <div class="app">
-    <aside class="sidebar"><div class="brand">Haruna <span>Family</span></div><a class="back" href="index.html">← Back home</a><div class="side-label">Places</div><nav class="nav"><button class="active">⌂ &nbsp; Family files</button><button>★ &nbsp; Favorites</button><button>↗ &nbsp; Shared with us</button><button>♧ &nbsp; Archive</button></nav></aside>
+    <aside class="sidebar"><div class="brand">Haruna <span>Family</span></div><a class="back" href="index.html">← Back home</a><div class="side-label">Places</div><nav class="nav"><button class="active" data-view="files">⌂ &nbsp; Family files</button><button data-view="moments">▣ &nbsp; Moments</button><button type="button">★ &nbsp; Favorites</button><button type="button">↗ &nbsp; Shared with us</button><button type="button">♧ &nbsp; Archive</button></nav></aside>
     <main class="main">
-      <div class="topline"><h1>Family files</h1><div class="avatar" title="Haruna family">H</div></div>
-      <div class="toolbar"><span class="crumb">Home</span><span>›</span><strong class="crumb">Family files</strong><input id="search" class="search" type="search" placeholder="Search family files" aria-label="Search family files" /></div>
-      <section class="section"><div class="section-head"><h2>Folders</h2><span>4 folders</span></div><div class="file-grid" id="files">
-        <article class="file" data-name="family moments"><div class="file-icon">▣</div><div class="file-name">Family Moments</div><div class="file-meta">12 items</div></article>
-        <article class="file" data-name="important documents"><div class="file-icon">▤</div><div class="file-name">Important Documents</div><div class="file-meta">8 items</div></article>
-        <article class="file" data-name="recipes"><div class="file-icon">▦</div><div class="file-name">Recipes</div><div class="file-meta">24 items</div></article>
-        <article class="file" data-name="trips and celebrations"><div class="file-icon">✦</div><div class="file-name">Trips &amp; Celebrations</div><div class="file-meta">16 items</div></article>
-      </div><div class="empty" id="empty">No family files match your search.</div></section>
+      <div class="topline"><h1 id="page-title">Family files</h1><div class="avatar" title="Haruna family">H</div></div>
+      <div class="toolbar"><span class="crumb">Home</span><span>›</span><strong class="crumb" id="breadcrumb">Family files</strong><input id="search" class="search" type="search" placeholder="Search family files" aria-label="Search family files" /></div>
+      <div id="files-view">
+        <section class="section"><div class="section-head"><h2>Files</h2><span id="file-count">Loading…</span></div><div class="file-toolbar"><button class="button" id="upload-button" type="button">＋ Upload files</button><input id="upload-input" type="file" multiple hidden /></div><p class="status" id="status" role="status" aria-live="polite"></p><div class="file-grid" id="files"></div><div class="empty" id="empty">No family files match your search.</div></section>
       <section class="section"><div class="section-head"><h2>Management panels</h2><span>Family administration</span></div><div class="panels"><article class="panel"><h3>Family members</h3><p>Manage who belongs to this family space.</p><strong>4 members</strong><p class="file-meta">Everyone is up to date</p><a href="#">View members →</a></article><article class="panel"><h3>Storage</h3><p>Shared photos and files are using 64% of space.</p><div class="progress"><span></span></div><p>6.4 GB of 10 GB used</p><a href="#">Manage storage →</a></article><article class="panel"><h3>Recent activity</h3><p>Last update: Family Moments, today.</p><strong>All systems ready</strong><p class="file-meta">Sync is turned on</p><a href="#">View activity →</a></article></div></section>
+      </div>
+      <div id="moments-view" hidden>
+        <section class="section"><div class="section-head"><h2>Family moments</h2><span id="moment-count">Loading…</span></div><div class="file-toolbar"><button class="button" id="new-moment" type="button">＋ New moment</button><input id="moment-image-input" type="file" accept="image/*" multiple hidden /></div><div class="form-card" id="moment-form-card" hidden>
+          <form class="moment-form" id="moment-form"><input type="hidden" id="moment-id" /><label>Title<input id="moment-title" maxlength="200" required /></label><label>Description<textarea id="moment-description"></textarea></label><label>Tag<input id="moment-tag" maxlength="80" placeholder="Celebration, trip, everyday…" /></label><label style="display:flex;align-items:center;gap:8px;color:var(--ink);font-size:13px"><input id="moment-home-display" type="checkbox" style="width:auto;margin:0" /> Show this moment on the home page</label><label>Photos<input id="moment-images" type="file" accept="image/*" multiple /></label><div id="moment-current-images" class="moment-images"></div><p class="status" id="moment-form-status" role="status" aria-live="polite"></p><div class="form-actions"><button class="button" type="submit" id="moment-save">Save moment</button><button class="file-actions button" style="background:white;color:var(--ink);border-color:var(--line)" id="moment-cancel" type="button">Cancel</button></div></form>
+        </div><p class="status" id="moment-status" role="status" aria-live="polite"></p><div class="moment-grid" id="moments"></div><div class="empty" id="moment-empty">No moments yet.</div></section>
+      </div>
     </main>
   </div>
-  <script>const search=document.getElementById('search'), files=[...document.querySelectorAll('.file')], empty=document.getElementById('empty'); search.addEventListener('input',()=>{const query=search.value.toLowerCase().trim(); let visible=0; files.forEach(file=>{const show=file.dataset.name.includes(query); file.style.display=show?'block':'none'; if(show) visible++;}); empty.style.display=visible?'none':'block';});</script>
+  <script>
+    const API_BASE = window.HARUNA_API_BASE || 'https://threads-api.aazzam.my.id';
+    const token = localStorage.getItem('token');
+    const search = document.getElementById('search');
+    const views = { files: document.getElementById('files-view'), moments: document.getElementById('moments-view') };
+    const fileGrid = document.getElementById('files');
+    const empty = document.getElementById('empty');
+    const status = document.getElementById('status');
+    const count = document.getElementById('file-count');
+    const uploadInput = document.getElementById('upload-input');
+    let fileItems = [];
+
+    function authHeaders() { return token ? { Authorization: `Bearer ${token}` } : {}; }
+    function fileURL(url) { return /^https?:\/\//i.test(url) ? url : `${API_BASE}${url.startsWith('/') ? '' : '/'}${url}`; }
+    function formatSize(bytes) {
+      if (bytes < 1024) return `${bytes} B`;
+      const units = ['KB', 'MB', 'GB'];
+      let size = bytes / 1024, unit = 0;
+      while (size >= 1024 && unit < units.length - 1) { size /= 1024; unit++; }
+      return `${size.toFixed(size >= 10 ? 0 : 1)} ${units[unit]}`;
+    }
+    function iconFor(file) {
+      if (file.contentType?.startsWith('image/')) return '▧';
+      if (file.contentType?.startsWith('video/')) return '▶';
+      if (file.contentType?.startsWith('audio/')) return '♫';
+      return '▤';
+    }
+    async function apiError(response) {
+      const body = await response.text();
+      return body.trim() || `Request failed (${response.status})`;
+    }
+    function renderFiles() {
+      const query = search.value.toLowerCase().trim();
+      const visible = fileItems.filter(file => file.filename.toLowerCase().includes(query));
+      fileGrid.replaceChildren();
+      visible.forEach(file => {
+        const card = document.createElement('article');
+        card.className = 'file';
+        const icon = document.createElement('div');
+        icon.className = 'file-icon';
+        icon.textContent = iconFor(file);
+        const name = document.createElement('div');
+        name.className = 'file-name';
+        name.title = file.filename;
+        name.textContent = file.filename;
+        const meta = document.createElement('div');
+        meta.className = 'file-meta';
+        meta.textContent = `${formatSize(file.size)} · ${file.contentType || 'Unknown type'}`;
+        const actions = document.createElement('div');
+        actions.className = 'file-actions';
+        const open = document.createElement('button');
+        open.type = 'button'; open.textContent = 'Open';
+        open.addEventListener('click', () => window.open(fileURL(file.url), '_blank', 'noopener'));
+        const replace = document.createElement('button');
+        replace.type = 'button'; replace.textContent = 'Replace';
+        replace.addEventListener('click', () => chooseReplacement(file.filename));
+        const remove = document.createElement('button');
+        remove.type = 'button'; remove.textContent = 'Delete'; remove.className = 'delete';
+        remove.addEventListener('click', () => deleteFile(file.filename));
+        actions.append(open, replace, remove);
+        card.append(icon, name, meta, actions);
+        fileGrid.append(card);
+      });
+      count.textContent = `${fileItems.length} ${fileItems.length === 1 ? 'file' : 'files'}`;
+      empty.style.display = visible.length ? 'none' : 'block';
+      empty.textContent = query ? 'No files match your search.' : 'No files uploaded yet.';
+    }
+    async function loadFiles() {
+      status.textContent = 'Loading files…';
+      try {
+        const response = await fetch(`${API_BASE}/files`, { headers: authHeaders() });
+        if (!response.ok) throw new Error(await apiError(response));
+        fileItems = await response.json();
+        renderFiles();
+        status.textContent = '';
+      } catch (error) {
+        status.textContent = `Unable to load files: ${error.message}`;
+        count.textContent = 'Unavailable';
+      }
+    }
+    async function uploadFiles(files) {
+      for (const file of files) {
+        status.textContent = `Uploading ${file.name}…`;
+        const form = new FormData(); form.append('file', file);
+        const response = await fetch(`${API_BASE}/file/upload`, { method: 'POST', headers: authHeaders(), body: form });
+        if (!response.ok) throw new Error(`${file.name}: ${await apiError(response)}`);
+      }
+      status.textContent = `${files.length} ${files.length === 1 ? 'file uploaded' : 'files uploaded'}.`;
+      await loadFiles();
+    }
+    let replacementName = '';
+    function chooseReplacement(filename) { replacementName = filename; uploadInput.multiple = false; uploadInput.value = ''; uploadInput.click(); }
+    async function replaceFile(file) {
+      const form = new FormData(); form.append('file', file);
+      const response = await fetch(`${API_BASE}/files/edit/${encodeURIComponent(replacementName)}`, { method: 'PUT', headers: authHeaders(), body: form });
+      if (!response.ok) throw new Error(await apiError(response));
+      status.textContent = `${replacementName} replaced.`;
+      await loadFiles();
+    }
+    async function deleteFile(filename) {
+      if (!window.confirm(`Delete “${filename}”? This cannot be undone.`)) return;
+      status.textContent = `Deleting ${filename}…`;
+      try {
+        const response = await fetch(`${API_BASE}/files/delete/${encodeURIComponent(filename)}`, { method: 'DELETE', headers: authHeaders() });
+        if (!response.ok) throw new Error(await apiError(response));
+        status.textContent = `${filename} deleted.`;
+        await loadFiles();
+      } catch (error) { status.textContent = `Unable to delete file: ${error.message}`; }
+    }
+    document.getElementById('upload-button').addEventListener('click', () => { replacementName = ''; uploadInput.multiple = true; uploadInput.value = ''; uploadInput.click(); });
+    uploadInput.addEventListener('change', async () => {
+      const selected = [...uploadInput.files];
+      if (!selected.length) return;
+      try {
+        if (replacementName) await replaceFile(selected[0]); else await uploadFiles(selected);
+      } catch (error) { status.textContent = `Unable to upload file: ${error.message}`; }
+      replacementName = '';
+      uploadInput.multiple = true;
+      uploadInput.value = '';
+    });
+    search.addEventListener('input', renderFiles);
+    loadFiles();
+
+    // Moments CRUD and image file management
+    const momentList = document.getElementById('moments');
+    const momentCount = document.getElementById('moment-count');
+    const momentEmpty = document.getElementById('moment-empty');
+    const momentStatus = document.getElementById('moment-status');
+    const formCard = document.getElementById('moment-form-card');
+    const momentForm = document.getElementById('moment-form');
+    const momentImageInput = document.getElementById('moment-images');
+    const imagePicker = document.getElementById('moment-image-input');
+    const currentImages = document.getElementById('moment-current-images');
+    let moments = [];
+    let editingImages = [];
+    let removedImages = [];
+
+    async function apiFetch(path, options = {}) {
+      const response = await fetch(`${API_BASE}${path}`, { ...options, headers: { ...authHeaders(), ...(options.headers || {}) } });
+      if (!response.ok) throw new Error(await apiError(response));
+      return response.status === 204 ? null : response.json();
+    }
+    async function uploadMomentImage(file) {
+      const body = new FormData(); body.append('file', file);
+      const response = await fetch(`${API_BASE}/file/upload`, { method: 'POST', headers: authHeaders(), body });
+      if (!response.ok) throw new Error(`${file.name}: ${await apiError(response)}`);
+      return response.json();
+    }
+    function renderCurrentImages() {
+      currentImages.replaceChildren();
+      editingImages.forEach((url, index) => {
+        const item = document.createElement('div'); item.className = 'moment-image';
+        const image = document.createElement('img'); image.src = fileURL(url); image.alt = `Moment photo ${index + 1}`;
+        const link = document.createElement('a'); link.href = fileURL(url); link.target = '_blank'; link.rel = 'noopener'; link.textContent = url.split('/').pop();
+        const actions = document.createElement('div'); actions.className = 'image-actions';
+        const replace = document.createElement('button'); replace.type = 'button'; replace.textContent = 'Replace'; replace.addEventListener('click', () => { imagePicker.dataset.replaceIndex = String(index); imagePicker.multiple = false; imagePicker.value = ''; imagePicker.click(); });
+        const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'danger'; remove.textContent = 'Remove'; remove.addEventListener('click', () => { const saved = moments.find(moment => String(moment.id) === document.getElementById('moment-id').value); if (saved?.imageUrls?.includes(url)) removedImages.push(url); else if (url.startsWith('/files/')) removedImages.push(url); editingImages.splice(index, 1); renderCurrentImages(); });
+        actions.append(replace, remove); item.append(image, link, actions); currentImages.append(item);
+      });
+    }
+    function resetMomentForm() {
+      momentForm.reset();
+      document.getElementById('moment-id').value = '';
+      document.getElementById('moment-form-status').textContent = '';
+      editingImages = []; removedImages = []; renderCurrentImages();
+      formCard.hidden = true;
+    }
+    function startMomentEdit(moment) {
+      momentForm.reset();
+      document.getElementById('moment-id').value = String(moment.id);
+      document.getElementById('moment-title').value = moment.title || '';
+      document.getElementById('moment-description').value = moment.description || '';
+      document.getElementById('moment-tag').value = moment.tag || '';
+      document.getElementById('moment-home-display').checked = Boolean(moment.homeDisplay);
+      editingImages = [...(moment.imageUrls || [])]; removedImages = [];
+      document.getElementById('moment-form-status').textContent = '';
+      renderCurrentImages(); formCard.hidden = false; formCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    function renderMoments() {
+      const query = search.value.toLowerCase().trim();
+      const visible = moments.filter(moment => `${moment.title} ${moment.description} ${moment.tag}`.toLowerCase().includes(query));
+      momentList.replaceChildren();
+      visible.forEach(moment => {
+        const card = document.createElement('article'); card.className = 'moment-card';
+        const title = document.createElement('h3'); title.textContent = moment.title;
+        const stamp = document.createElement('div'); stamp.className = 'file-meta'; stamp.textContent = moment.updatedAt ? `Updated ${new Date(moment.updatedAt).toLocaleString()}` : '';
+        card.append(title, stamp);
+        if (moment.tag) { const tag = document.createElement('span'); tag.className = 'moment-tag'; tag.textContent = moment.tag; card.append(tag); }
+        if (moment.description) { const description = document.createElement('p'); description.textContent = moment.description; card.append(description); }
+        if (moment.imageUrls?.length) {
+          const photos = document.createElement('div'); photos.className = 'moment-images';
+          moment.imageUrls.forEach((url, index) => { const link = document.createElement('a'); link.href = fileURL(url); link.target = '_blank'; link.rel = 'noopener'; const image = document.createElement('img'); image.src = fileURL(url); image.alt = `${moment.title}, photo ${index + 1}`; link.append(image); photos.append(link); });
+          card.append(photos);
+        }
+        const actions = document.createElement('div'); actions.className = 'moment-actions';
+        const edit = document.createElement('button'); edit.type = 'button'; edit.textContent = 'Edit'; edit.addEventListener('click', () => startMomentEdit(moment));
+        const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'danger'; remove.textContent = 'Delete'; remove.addEventListener('click', () => deleteMoment(moment));
+        actions.append(edit, remove); card.append(actions); momentList.append(card);
+      });
+      momentCount.textContent = `${moments.length} ${moments.length === 1 ? 'moment' : 'moments'}`;
+      momentEmpty.style.display = visible.length ? 'none' : 'block';
+      momentEmpty.textContent = query ? 'No moments match your search.' : 'No moments yet. Create one to start the family timeline.';
+    }
+    async function loadMoments() {
+      momentStatus.textContent = 'Loading moments…';
+      try { moments = await apiFetch('/moments') || []; renderMoments(); momentStatus.textContent = ''; }
+      catch (error) { momentStatus.textContent = `Unable to load moments: ${error.message}`; momentCount.textContent = 'Unavailable'; }
+    }
+    async function deleteFileURL(url) {
+      const filename = decodeURIComponent(url.split('/').pop().split('?')[0]);
+      if (!filename) return;
+      const response = await fetch(`${API_BASE}/files/delete/${encodeURIComponent(filename)}`, { method: 'DELETE', headers: authHeaders() });
+      if (!response.ok && response.status !== 404) throw new Error(await apiError(response));
+    }
+    async function deleteMoment(moment) {
+      if (!window.confirm(`Delete moment “${moment.title}” and its attached image files? This cannot be undone.`)) return;
+      momentStatus.textContent = `Deleting ${moment.title}…`;
+      try {
+        await apiFetch(`/moment/${moment.id}`, { method: 'DELETE' });
+        const results = await Promise.allSettled((moment.imageUrls || []).map(deleteFileURL));
+        moments = moments.filter(item => item.id !== moment.id); renderMoments();
+        const failed = results.filter(result => result.status === 'rejected').length;
+        momentStatus.textContent = failed ? `Moment deleted; ${failed} image file(s) could not be removed.` : 'Moment and attached image files deleted.';
+      } catch (error) { momentStatus.textContent = `Unable to delete moment: ${error.message}`; }
+    }
+    document.querySelectorAll('[data-view]').forEach(button => button.addEventListener('click', () => {
+      const view = button.dataset.view;
+      Object.entries(views).forEach(([key, element]) => { element.hidden = key !== view; });
+      document.querySelectorAll('[data-view]').forEach(item => item.classList.toggle('active', item === button));
+      document.getElementById('page-title').textContent = view === 'moments' ? 'Family moments' : 'Family files';
+      document.getElementById('breadcrumb').textContent = view === 'moments' ? 'Moments' : 'Family files';
+      search.placeholder = view === 'moments' ? 'Search moments' : 'Search family files';
+      search.setAttribute('aria-label', search.placeholder);
+      search.value = '';
+      if (view === 'moments') { renderMoments(); loadMoments(); } else renderFiles();
+    }));
+    document.getElementById('new-moment').addEventListener('click', () => { resetMomentForm(); formCard.hidden = false; formCard.scrollIntoView({ behavior: 'smooth', block: 'start' }); document.getElementById('moment-title').focus(); });
+    document.getElementById('moment-cancel').addEventListener('click', resetMomentForm);
+    imagePicker.addEventListener('change', async () => {
+      const files = [...imagePicker.files]; if (!files.length) return;
+      const replaceIndex = imagePicker.dataset.replaceIndex;
+      const formStatus = document.getElementById('moment-form-status');
+      try {
+        if (replaceIndex !== undefined && replaceIndex !== '') {
+          const oldURL = editingImages[Number(replaceIndex)];
+          const filename = decodeURIComponent(oldURL.split('/').pop().split('?')[0]);
+          const body = new FormData(); body.append('file', files[0]);
+          const response = await fetch(`${API_BASE}/files/edit/${encodeURIComponent(filename)}`, { method: 'PUT', headers: authHeaders(), body });
+          if (!response.ok) throw new Error(await apiError(response));
+          formStatus.textContent = 'Image replaced.';
+        } else {
+          for (const file of files) { formStatus.textContent = `Uploading ${file.name}…`; const uploaded = await uploadMomentImage(file); editingImages.push(uploaded.url); }
+        }
+        renderCurrentImages();
+      } catch (error) { formStatus.textContent = `Unable to upload image: ${error.message}`; }
+      imagePicker.value = ''; delete imagePicker.dataset.replaceIndex;
+    });
+    momentForm.addEventListener('submit', async event => {
+      event.preventDefault();
+      const id = document.getElementById('moment-id').value;
+      const formStatus = document.getElementById('moment-form-status');
+      const newlySelected = [...momentImageInput.files];
+      const newUploads = [];
+      document.getElementById('moment-save').disabled = true;
+      try {
+        for (const file of newlySelected) { formStatus.textContent = `Uploading ${file.name}…`; const uploaded = await uploadMomentImage(file); editingImages.push(uploaded.url); newUploads.push(uploaded.url); }
+        const payload = { title: document.getElementById('moment-title').value.trim(), description: document.getElementById('moment-description').value, tag: document.getElementById('moment-tag').value.trim(), imageUrls: editingImages, homeDisplay: document.getElementById('moment-home-display').checked };
+        const saved = await apiFetch(id ? `/moment/${encodeURIComponent(id)}` : '/moment', { method: id ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        const deletionURLs = [...removedImages];
+        if (id) { const before = moments.find(moment => String(moment.id) === id); const kept = new Set(editingImages); deletionURLs.push(...(before?.imageUrls || []).filter(url => !kept.has(url))); }
+        const results = await Promise.allSettled([...new Set(deletionURLs)].map(deleteFileURL));
+        await loadMoments(); resetMomentForm();
+        const failed = results.filter(result => result.status === 'rejected').length;
+        momentStatus.textContent = failed ? 'Moment saved; some removed image files could not be deleted.' : `Moment ${id ? 'updated' : 'created'}.`;
+        void saved;
+      } catch (error) {
+        // If the moment save failed, keep new uploads available in the form so the user can retry.
+        formStatus.textContent = `Unable to save moment: ${error.message}`;
+        if (!id && newUploads.length) { editingImages.push(...newUploads.filter(url => !editingImages.includes(url))); renderCurrentImages(); }
+      } finally { document.getElementById('moment-save').disabled = false; }
+    });
+    search.addEventListener('input', () => { if (views.moments.hidden) renderFiles(); else renderMoments(); });
+    loadMoments();
+  </script>
 </body><script>if (sessionStorage.getItem('haruna-authenticated') !== 'true') window.location.replace('index.html');</script>
 </html>
