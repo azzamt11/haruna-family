@@ -32,7 +32,9 @@
     .moment-card p { margin:7px 0; color:var(--muted); white-space:pre-wrap; }
     .moment-tag { display:inline-block; padding:3px 8px; border-radius:99px; background:var(--green); color:var(--accent); font-size:11px; }
     .moment-actions { display:flex; gap:7px; margin-top:12px; }
-    .moment-images { display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:8px; margin-top:12px; }
+    .moment-images { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:12px; min-width:0; }
+    .moment-images > a { display:block; min-width:0; overflow:hidden; border-radius:6px; }
+    .moment-images > a img { display:block; width:100%; max-width:100%; aspect-ratio:1.25; height:auto; object-fit:cover; border-radius:6px; background:var(--paper); }
     .moment-image { min-width:0; }
     .moment-image img { display:block; width:100%; height:115px; border-radius:6px; object-fit:cover; background:var(--paper); }
     .moment-image a { color:var(--accent); font-size:11px; overflow-wrap:anywhere; }
@@ -43,6 +45,7 @@
     .moment-form input,.moment-form textarea { width:100%; border:1px solid var(--line); border-radius:6px; padding:9px 10px; color:var(--ink); font:inherit; }
     .moment-form textarea { min-height:85px; resize:vertical; }
     .form-actions { display:flex; gap:8px; align-items:center; }
+    @media (max-width:500px) { .moment-images { grid-template-columns:repeat(2,minmax(0,1fr)); } }
     @media (max-width:700px) { .app { grid-template-columns:1fr; } .sidebar { display:flex; align-items:center; gap:12px; overflow:auto; padding:13px 14px; border-right:0; border-bottom:1px solid var(--line); } .brand { padding:0 5px; white-space:nowrap; } .back,.side-label { display:none; } .nav { flex-direction:row; } .nav button { white-space:nowrap; padding:8px 10px; } .main { padding:22px 16px 35px; } .toolbar { flex-wrap:wrap; } .search { order:3; max-width:none; margin-left:0; } .panels { grid-template-columns:1fr; } }
   </style>
 </head>
